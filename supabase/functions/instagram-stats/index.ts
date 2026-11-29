@@ -71,7 +71,8 @@ function isRateLimited(key: string): boolean {
 }
 
 // Default fallback stats
-const fallbackStats = { followers: 100, posts: 15, totalLikes: 300 };
+// Unknown values are shown as "—" on the site instead of made-up numbers
+const fallbackStats = { followers: null, posts: null, totalLikes: null };
 
 serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);

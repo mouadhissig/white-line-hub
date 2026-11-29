@@ -71,7 +71,7 @@ function isRateLimited(key: string): boolean {
 }
 
 // Default fallback stats
-const fallbackStats = { followers: 150, posts: 10, totalLikes: 500 };
+const fallbackStats = { followers: null, posts: null, totalLikes: null };
 
 serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
@@ -136,12 +136,14 @@ serve(async (req) => {
     let nextUrl = `https://graph.facebook.com/v18.0/${pageId}/posts?fields=reactions.summary(total_count)&limit=100&access_token=${accessToken}`;
 
     // Paginate through all posts to get accurate total
+    let postsFailed = false;
     let hasMore = true;
     while (hasMore) {
       const postsResponse: Response = await fetch(nextUrl);
       
       if (!postsResponse.ok) {
         console.error('API error fetching posts', postsResponse.status, (await postsResponse.text()).slice(0, 300));
+        postsFailed = true;
         break;
       }
 
@@ -172,8 +174,8 @@ serve(async (req) => {
 
     const stats = {
       followers: pageData.followers_count || pageData.fan_count || 0,
-      posts: postsCount,
-      totalLikes: totalLikes
+      posts: postsFailed && postsCount === 0 ? null : postsCount,
+      totalLikes: postsFailed && postsCount === 0 ? null : totalLikes
     };
 
     console.log('Successfully fetched stats');

@@ -3,13 +3,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { openExternalUrl } from "@/lib/openExternalUrl";
 
 interface SocialStats {
-  followers: number;
-  posts: number;
-  totalLikes: number;
+  followers: number | null;
+  posts: number | null;
+  totalLikes: number | null;
 }
 
 interface AnimatedNumberProps {
-  value: number;
+  value: number | null;
   suffix?: string;
 }
 
@@ -38,7 +38,7 @@ const AnimatedNumber = ({ value, suffix = "" }: AnimatedNumberProps) => {
   }, [hasAnimated]);
 
   useEffect(() => {
-    if (!hasAnimated) return;
+    if (!hasAnimated || value === null || value === undefined) return;
 
     const duration = 2000;
     const steps = 60;
@@ -60,7 +60,7 @@ const AnimatedNumber = ({ value, suffix = "" }: AnimatedNumberProps) => {
 
   return (
     <span ref={elementRef} className="font-display text-3xl sm:text-4xl">
-      {count.toLocaleString()}{suffix}
+      {value === null || value === undefined ? "—" : `${count.toLocaleString()}${suffix}`}
     </span>
   );
 };
