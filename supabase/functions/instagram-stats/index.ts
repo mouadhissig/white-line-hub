@@ -129,7 +129,7 @@ serve(async (req) => {
     );
 
     if (!userInfoResponse.ok) {
-      console.error('API error:', userInfoResponse.status);
+      console.error('API error:', userInfoResponse.status, (await userInfoResponse.text()).slice(0, 300));
       
       // If 404, try alternative endpoint format
       if (userInfoResponse.status === 404) {
@@ -148,7 +148,7 @@ serve(async (req) => {
         );
         
         if (!altResponse.ok) {
-          console.error('Alternative endpoint also failed:', altResponse.status);
+          console.error('Alternative endpoint also failed:', altResponse.status, (await altResponse.text()).slice(0, 300));
           return new Response(
             JSON.stringify({ stats: fallbackStats }),
             { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }

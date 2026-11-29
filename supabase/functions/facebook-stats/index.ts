@@ -141,7 +141,7 @@ serve(async (req) => {
       const postsResponse: Response = await fetch(nextUrl);
       
       if (!postsResponse.ok) {
-        console.error('API error fetching posts');
+        console.error('API error fetching posts', postsResponse.status, (await postsResponse.text()).slice(0, 300));
         break;
       }
 
