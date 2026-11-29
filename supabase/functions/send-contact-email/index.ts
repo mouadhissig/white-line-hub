@@ -4,6 +4,8 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 const allowedOrigins = [
   "https://whitelineissig.me",
   "https://www.whitelineissig.me",
+  "https://whiteline.live",
+  "https://www.whiteline.live",
   "http://localhost:8080",
   "http://localhost:5173",
   "http://localhost:3000",
@@ -135,7 +137,11 @@ const handler = async (req: Request): Promise<Response> => {
     // Zoho Mail SMTP settings
     const smtpHost = "smtp.zoho.com";
     const smtpPort = 465;
-    const smtpUser = "contact@whitelineissig.me";
+    const smtpLogin = Deno.env.get("ZOHO_SMTP_LOGIN")
+      || Deno.env.get("ZOHO_SMTP_USER")
+      || "contact@whitelineissig.me";
+    const smtpRecipient = Deno.env.get("ZOHO_CONTACT_EMAIL") || "contact@whiteline.live";
+    const smtpDomain = smtpLogin.split("@")[1] || "whitelineissig.me";
 
     // Sanitize inputs
     const sanitizedName = data.name
@@ -231,7 +237,7 @@ ${data.message.substring(0, MAX_MESSAGE_LENGTH)}
       }
 
       // EHLO
-      let response = await sendCommand(`EHLO whitelineissig.me`);
+      let response = await sendCommand(`EHLO ${smtpDomain}`);
 
       if (!response.includes("250")) {
         console.error("EHLO command failed");
@@ -247,7 +253,7 @@ ${data.message.substring(0, MAX_MESSAGE_LENGTH)}
       }
 
       // Send username (base64 encoded)
-      response = await sendCommand(btoa(smtpUser));
+      response = await sendCommand(btoa(smtpLogin));
 
       if (!response.startsWith("334")) {
         console.error("Username authentication step failed");
@@ -265,7 +271,7 @@ ${data.message.substring(0, MAX_MESSAGE_LENGTH)}
       console.log("Authentication successful");
 
       // MAIL FROM
-      response = await sendCommand(`MAIL FROM:<${smtpUser}>`);
+      response = await sendCommand(`MAIL FROM:<${smtpLogin}>`);
 
       if (!response.startsWith("250")) {
         console.error("MAIL FROM command failed");
@@ -273,7 +279,7 @@ ${data.message.substring(0, MAX_MESSAGE_LENGTH)}
       }
 
       // RCPT TO
-      response = await sendCommand(`RCPT TO:<${smtpUser}>`);
+      response = await sendCommand(`RCPT TO:<${smtpRecipient}>`);
 
       if (!response.startsWith("250")) {
         console.error("RCPT TO command failed");
@@ -290,8 +296,8 @@ ${data.message.substring(0, MAX_MESSAGE_LENGTH)}
 
       // Construct email message
       const emailMessage = [
-        `From: "${sanitizedName}" <${smtpUser}>`,
-        `To: ${smtpUser}`,
+        `From: "${sanitizedName}" <${smtpLogin}>`,
+        `To: ${smtpRecipient}`,
         `Reply-To: ${data.email}`,
         `Subject: ${emailSubject}`,
         `MIME-Version: 1.0`,
