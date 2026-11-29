@@ -1,82 +1,68 @@
-const goldColor = "#D4A84B";
-
+// Winter theme: frosty snowflake clusters tucked into section corners.
 interface Props {
   theme?: "light" | "dark";
   variant?: "a" | "b" | "c" | "d";
 }
 
-const MandalaQuarter = ({ size, color, opacity }: { size: number; color: string; opacity: number }) => (
+const Snowflake = ({ size, color, x, y, rotate = 0 }: { size: number; color: string; x: number; y: number; rotate?: number }) => (
+  <g transform={`translate(${x} ${y}) rotate(${rotate}) scale(${size / 100})`}>
+    {[0, 60, 120, 180, 240, 300].map((a) => (
+      <g key={a} transform={`rotate(${a})`} stroke={color} strokeLinecap="round" fill="none">
+        <line x1="0" y1="0" x2="0" y2="-48" strokeWidth="4" />
+        <path d="M0 -18 L-10 -28 M0 -18 L10 -28" strokeWidth="3" />
+        <path d="M0 -32 L-8 -40 M0 -32 L8 -40" strokeWidth="2.5" />
+        <circle cx="0" cy="-50" r="3" fill={color} stroke="none" />
+      </g>
+    ))}
+    <polygon points="0,-9 8,-4.5 8,4.5 0,9 -8,4.5 -8,-4.5" fill={color} />
+  </g>
+);
+
+const Cluster = ({ size, color, opacity }: { size: number; color: string; opacity: number }) => (
   <svg width={size} height={size} viewBox="0 0 200 200" fill="none" opacity={opacity}>
-    {/* Concentric arcs */}
-    <path d="M0 200 A200 200 0 0 1 200 0" stroke={color} strokeWidth="2" fill="none" />
-    <path d="M0 200 A170 170 0 0 1 170 0" stroke={color} strokeWidth="1.5" fill="none" />
-    <path d="M0 200 A140 140 0 0 1 140 0" stroke={color} strokeWidth="1.2" fill="none" />
-    <path d="M0 200 A110 110 0 0 1 110 0" stroke={color} strokeWidth="1" fill="none" strokeDasharray="6 4" />
-    <path d="M0 200 A80 80 0 0 1 80 0" stroke={color} strokeWidth="0.8" fill="none" />
-    <path d="M0 200 A50 50 0 0 1 50 0" stroke={color} strokeWidth="0.6" fill="none" strokeDasharray="3 5" />
-
-    {/* Petal / leaf shapes */}
-    <path d="M25 175 Q55 145 45 105 Q65 130 95 115 Q75 150 85 185 Q55 165 25 175Z" fill={color} opacity="0.5" />
-    <path d="M105 95 Q130 65 115 25 Q140 50 175 35 Q155 70 165 105 Q135 85 105 95Z" fill={color} opacity="0.45" />
-    <path d="M60 140 Q80 120 70 95 Q85 110 105 100 Q95 125 100 145 Q80 135 60 140Z" fill={color} opacity="0.35" />
-
-    {/* Dots along the arcs */}
-    <circle cx="35" cy="185" r="4" fill={color} opacity="0.6" />
-    <circle cx="70" cy="165" r="3" fill={color} opacity="0.5" />
-    <circle cx="100" cy="140" r="3.5" fill={color} opacity="0.5" />
-    <circle cx="130" cy="110" r="3" fill={color} opacity="0.5" />
-    <circle cx="155" cy="75" r="3.5" fill={color} opacity="0.5" />
-    <circle cx="180" cy="40" r="4" fill={color} opacity="0.6" />
-
-    {/* Star accents */}
-    <path d="M55 160 l3 6 6 0 -5 4 2 6 -6-4 -6 4 2-6 -5-4 6 0z" fill={color} opacity="0.5" />
-    <path d="M160 55 l3 6 6 0 -5 4 2 6 -6-4 -6 4 2-6 -5-4 6 0z" fill={color} opacity="0.5" />
-    <path d="M110 120 l2 4 4 0 -3 3 1 4 -4-3 -4 3 1-4 -3-3 4 0z" fill={color} opacity="0.4" />
-
-    {/* Tiny crescent accent */}
-    <path d="M140 60 A12 12 0 1 0 150 75 A8 8 0 1 1 140 60Z" fill={color} opacity="0.4" />
+    <Snowflake size={110} color={color} x={45} y={45} />
+    <Snowflake size={55} color={color} x={130} y={30} rotate={15} />
+    <Snowflake size={45} color={color} x={30} y={135} rotate={25} />
+    <Snowflake size={30} color={color} x={105} y={105} rotate={10} />
+    {[[170, 70], [80, 170], [150, 120], [20, 85], [95, 15]].map(([cx, cy], i) => (
+      <circle key={i} cx={cx} cy={cy} r={i % 2 ? 2.5 : 3.5} fill={color} />
+    ))}
   </svg>
 );
 
 const configs = {
   a: [
-    { corner: "top-left" as const, size: 280, opacity: 0.25 },
-    { corner: "bottom-right" as const, size: 220, opacity: 0.18 },
+    { corner: "top-left" as const, size: 260, opacity: 0.22 },
+    { corner: "bottom-right" as const, size: 200, opacity: 0.16 },
   ],
   b: [
-    { corner: "top-right" as const, size: 260, opacity: 0.22 },
-    { corner: "bottom-left" as const, size: 200, opacity: 0.18 },
+    { corner: "top-right" as const, size: 240, opacity: 0.2 },
+    { corner: "bottom-left" as const, size: 190, opacity: 0.16 },
   ],
   c: [
-    { corner: "bottom-left" as const, size: 270, opacity: 0.22 },
-    { corner: "top-right" as const, size: 210, opacity: 0.18 },
+    { corner: "bottom-left" as const, size: 250, opacity: 0.2 },
+    { corner: "top-right" as const, size: 200, opacity: 0.16 },
   ],
   d: [
-    { corner: "top-left" as const, size: 240, opacity: 0.22 },
-    { corner: "bottom-right" as const, size: 250, opacity: 0.20 },
+    { corner: "top-left" as const, size: 220, opacity: 0.2 },
+    { corner: "bottom-right" as const, size: 240, opacity: 0.18 },
   ],
 };
 
 const cornerStyles: Record<string, React.CSSProperties> = {
-  "top-left": { position: "absolute", top: 0, left: 0, transform: "rotate(0deg)" },
-  "top-right": { position: "absolute", top: 0, right: 0, transform: "rotate(90deg)" },
-  "bottom-right": { position: "absolute", bottom: 0, right: 0, transform: "rotate(180deg)" },
-  "bottom-left": { position: "absolute", bottom: 0, left: 0, transform: "rotate(270deg)" },
+  "top-left": { position: "absolute", top: -20, left: -20, transform: "rotate(0deg)" },
+  "top-right": { position: "absolute", top: -20, right: -20, transform: "rotate(90deg)" },
+  "bottom-right": { position: "absolute", bottom: -20, right: -20, transform: "rotate(180deg)" },
+  "bottom-left": { position: "absolute", bottom: -20, left: -20, transform: "rotate(270deg)" },
 };
 
 const MandalaDecor = ({ theme = "light", variant = "a" }: Props) => {
-  const color = theme === "dark" ? "rgba(212,168,75,0.8)" : goldColor;
-  const items = configs[variant];
-
+  const color = theme === "dark" ? "#FFFFFF" : "#6B8BA4";
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
-      {items.map((item, i) => (
+      {configs[variant].map((item, i) => (
         <div key={i} style={cornerStyles[item.corner]}>
-          <MandalaQuarter
-            size={item.size}
-            color={color}
-            opacity={theme === "dark" ? item.opacity * 0.6 : item.opacity}
-          />
+          <Cluster size={item.size} color={color} opacity={theme === "dark" ? item.opacity * 0.7 : item.opacity} />
         </div>
       ))}
     </div>

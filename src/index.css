@@ -186,35 +186,17 @@ All colors MUST be HSL.
     animation-play-state: paused;
   }
 
-  /* Ramadan swing animation for dangling ornaments */
-  @keyframes ramadan-swing {
-    0%, 100% {
-      transform: rotate(-5deg);
-    }
-    50% {
-      transform: rotate(5deg);
-    }
+  /* Winter snow falling animation */
+  @keyframes snowfall {
+    0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(90px) rotate(360deg); opacity: 0; }
   }
 
-  @keyframes ramadan-glow {
-    0%, 100% {
-      filter: drop-shadow(0 0 3px rgba(212, 168, 75, 0.4));
-    }
-    50% {
-      filter: drop-shadow(0 0 8px rgba(212, 168, 75, 0.8));
-    }
-  }
-
-  .ramadan-ornament {
-    transform-origin: top center;
-    animation: ramadan-swing 3s ease-in-out infinite;
-    cursor: pointer;
-    transition: transform 0.3s ease, filter 0.3s ease;
-  }
-
-  .ramadan-ornament:hover {
-    transform: scale(1.2);
-    animation: ramadan-glow 1.5s ease-in-out infinite;
+  .snowflake {
+    position: absolute;
+    top: -10px;
+    animation: snowfall linear infinite;
+    pointer-events: none;
   }
 
   /* Slow bounce animation for cute character */
