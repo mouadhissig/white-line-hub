@@ -214,17 +214,15 @@ const Survey = () => {
 
   const fetchCounts = async () => {
     try {
-      const { data, error } = await supabase
-        .from("survey_submissions")
-        .select("atelier");
+      const { data, error } = await (supabase as any).rpc("get_atelier_counts");
       if (error) {
         console.error("Erreur de chargement des compteurs:", error);
         return;
       }
       const next: Record<Atelier, number> = { atelier1: 0, atelier2: 0, atelier3: 0, atelier4: 0 };
       for (const row of data ?? []) {
-        const a = row.atelier as Atelier;
-        if (a in next) next[a]++;
+        const a = (row as { atelier: string }).atelier as Atelier;
+        if (a in next) next[a] = Number((row as { total: number }).total) || 0;
       }
       setCounts(next);
     } catch (err) {
@@ -272,16 +270,13 @@ const Survey = () => {
       .channel("survey-counts")
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "survey_submissions" },
-        () => fetchCounts()
-      )
-      .on(
-        "postgres_changes",
         { event: "*", schema: "public", table: "survey_settings" },
         () => fetchCap()
       )
       .subscribe();
+    const poll = window.setInterval(fetchCounts, 5000);
     return () => {
+      window.clearInterval(poll);
       supabase.removeChannel(channel);
     };
   }, []);

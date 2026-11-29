@@ -73,6 +73,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_atelier_counts: {
+        Args: never
+        Returns: {
+          atelier: string
+          total: number
+        }[]
+      }
       register_submission: {
         Args: {
           p_atelier: string
