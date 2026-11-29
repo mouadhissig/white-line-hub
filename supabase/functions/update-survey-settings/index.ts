@@ -4,6 +4,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const ALLOWED_ORIGINS = [
   "https://whitelineissig.me",
   "https://www.whitelineissig.me",
+  "https://whiteline.live",
+  "https://www.whiteline.live",
   "https://whitelineclub.lovable.app",
   "http://localhost:8080",
   "http://localhost:5173",

@@ -170,8 +170,8 @@ const SocialCard = ({ platform, stats, isVisible, delay }: SocialCardProps) => {
 const SocialStats = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const [isVisible, setIsVisible] = useState(false);
-  const [facebookStats, setFacebookStats] = useState<SocialStats>({ followers: 0, posts: 0, totalLikes: 0 });
-  const [instagramStats, setInstagramStats] = useState<SocialStats>({ followers: 0, posts: 0, totalLikes: 0 });
+  const [facebookStats, setFacebookStats] = useState<SocialStats>({ followers: null, posts: null, totalLikes: null });
+  const [instagramStats, setInstagramStats] = useState<SocialStats>({ followers: null, posts: null, totalLikes: null });
 
   useEffect(() => {
     const observer = new IntersectionObserver(

@@ -4,6 +4,8 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 const allowedOrigins = [
   "https://whitelineissig.me",
   "https://www.whitelineissig.me",
+  "https://whiteline.live",
+  "https://www.whiteline.live",
   "http://localhost:8080",
   "http://localhost:5173",
   "http://localhost:3000",

@@ -66,33 +66,15 @@ This project includes a serverless contact form that sends emails via SMTP using
 
 ### Environment Variables
 
-To enable the contact form email functionality, you need to configure the following environment variables in your Netlify dashboard (Site settings > Environment variables):
+The contact form and social statistics use Supabase Edge Functions. Deploy the changed functions from `supabase/functions` to the linked Supabase project, then configure these secrets in the Supabase project dashboard under **Edge Functions > Secrets**:
 
-- `SMTP_HOST` - Your SMTP server hostname
-- `SMTP_PORT` - SMTP server port (typically `587` for TLS or `465` for SSL)
-- `SMTP_SECURE` - Set to `true` for SSL, `false` for TLS
-- `SMTP_USER` - Your SMTP username/email address
-- `SMTP_PASS` - Your SMTP password or app-specific password
+- `ZOHO_SMTP_PASSWORD` - Zoho SMTP app password
+- `ZOHO_SMTP_LOGIN` - Optional SMTP login; defaults to `contact@whitelineissig.me` if the new address is an alias
+- `ZOHO_CONTACT_EMAIL` - Optional destination; defaults to `contact@whiteline.live`
+- `FACEBOOK_ACCESS_TOKEN` - Page access token for Facebook statistics/posts
+- `RAPIDAPI_KEY` and `RAPIDAPI_INSTAGRAM_HOST` - RapidAPI credentials for Instagram statistics
 
-**Configuration for Zoho Mail (contact@whitelineissig.me):**
-```
-SMTP_HOST=smtp.zoho.com
-SMTP_PORT=465
-SMTP_SECURE=true
-SMTP_USER=contact@whitelineissig.me
-SMTP_PASS=your-zoho-password
-```
-
-**Note:** Use your regular Zoho Mail password, or for enhanced security, create an [App-Specific Password](https://www.zoho.com/mail/help/adminconsole/two-factor-authentication.html) in Zoho Mail settings.
-
-### Testing Locally
-
-To test the contact form locally with Netlify CLI:
-
-1. Install Netlify CLI: `npm install -g netlify-cli`
-2. Create a `.env` file in the project root with your SMTP configuration
-3. Run: `netlify dev`
-4. The contact form will be available at `http://localhost:8888`
+The SMTP login and destination are separate: use a valid Zoho mailbox for the login, and set the destination to the address that should receive contact submissions. Never commit secret values to the repository.
 
 ## How can I deploy this project?
 
