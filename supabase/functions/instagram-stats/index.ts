@@ -109,7 +109,7 @@ serve(async (req) => {
     const rapidApiHost = Deno.env.get('RAPIDAPI_INSTAGRAM_HOST');
     const instagramUsername = 'whiteline_issig'; // Your Instagram username
 
-    if (!rapidApiKey || !rapidApiHost) {
+    if (!rapidApiKey) {
       console.log('API credentials not configured, returning placeholder data');
       return new Response(
         JSON.stringify({ stats: fallbackStats, isPlaceholder: true }),
@@ -118,65 +118,15 @@ serve(async (req) => {
     }
 
     console.log('Fetching Instagram stats...');
-
-    // Try the user_data endpoint (common format for instagram-scraper-stable-api)
+    const host = 'instagram-statistics-api.p.rapidapi.com';
     const userInfoResponse = await fetch(
-      `https://${rapidApiHost}/user_data?username_or_url=${instagramUsername}`,
-      {
-        method: 'GET',
-        headers: {
-          'x-rapidapi-key': rapidApiKey,
-          'x-rapidapi-host': rapidApiHost,
-        },
-      }
+      `https://${host}/community?url=${encodeURIComponent('https://www.instagram.com/' + instagramUsername + '/')}`,
+      { headers: { 'x-rapidapi-key': rapidApiKey, 'x-rapidapi-host': host } }
     );
-
     if (!userInfoResponse.ok) {
       console.error('API error:', userInfoResponse.status, (await userInfoResponse.text()).slice(0, 300));
-      
-      // If 404, try alternative endpoint format
-      if (userInfoResponse.status === 404) {
-        console.log('Trying alternative endpoint format...');
-        
-        // Try /user endpoint
-        const altResponse = await fetch(
-          `https://${rapidApiHost}/user?username=${instagramUsername}`,
-          {
-            method: 'GET',
-            headers: {
-              'x-rapidapi-key': rapidApiKey,
-              'x-rapidapi-host': rapidApiHost,
-            },
-          }
-        );
-        
-        if (!altResponse.ok) {
-          console.error('Alternative endpoint also failed:', altResponse.status, (await altResponse.text()).slice(0, 300));
-          return new Response(
-            JSON.stringify({ stats: fallbackStats }),
-            { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-          );
-        }
-        
-        const altData = await altResponse.json();
-        console.log('Alternative endpoint succeeded');
-        
-        // Process alternative response
-        const stats = extractStats(altData);
-        cachedData = { stats, timestamp: now };
-        
-        return new Response(
-          JSON.stringify({ stats }),
-          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
-      
-      return new Response(
-        JSON.stringify({ stats: fallbackStats }),
-        { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      return new Response(JSON.stringify({ stats: fallbackStats }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
-
     const userData = await userInfoResponse.json();
     console.log('Successfully fetched stats');
 
@@ -201,53 +151,16 @@ serve(async (req) => {
   }
 });
 
-function extractStats(userData: any): { followers: number; posts: number; totalLikes: number } {
-  let followers = 0;
-  let posts = 0;
-  let totalLikes = 0;
-
-  // Handle different API response structures
-  const data = userData.data || userData;
-  
-  // Extract follower count (try multiple possible field names)
-  followers = data.follower_count || 
-              data.followers_count || 
-              data.followers || 
-              data.edge_followed_by?.count ||
-              data.user?.follower_count ||
-              0;
-  
-  // Extract post count
-  posts = data.media_count || 
-          data.posts_count || 
-          data.posts || 
-          data.edge_owner_to_timeline_media?.count ||
-          data.user?.media_count ||
-          0;
-
-  // Try to get total likes from recent posts if available
-  const mediaData = data.edge_owner_to_timeline_media?.edges || 
-                    data.posts ||
-                    data.media ||
-                    data.recent_posts ||
-                    [];
-
-  if (Array.isArray(mediaData)) {
-    for (const post of mediaData) {
-      const likeCount = post.node?.edge_liked_by?.count || 
-                        post.edge_liked_by?.count ||
-                        post.like_count ||
-                        post.likes_count ||
-                        post.likes ||
-                        0;
-      totalLikes += likeCount;
-    }
+function extractStats(userData: any): { followers: number | null; posts: number | null; totalLikes: number | null } {
+  const d = userData?.data || userData || {};
+  const num = (v: unknown) => (typeof v === 'number' && isFinite(v) ? v : null);
+  const followers = num(d.usersCount) ?? num(d.followers) ?? null;
+  const list = Array.isArray(d.lastPosts) ? d.lastPosts : [];
+  const posts = num(d.postsCount) ?? num(d.mediaCount) ?? (list.length ? list.length : null);
+  let likes = 0, found = false;
+  for (const p of list) {
+    const l = num(p?.likes) ?? num(p?.likesCount) ?? num(p?.like_count);
+    if (l !== null) { likes += l; found = true; }
   }
-
-  // If we couldn't get likes, estimate based on followers
-  if (totalLikes === 0 && followers > 0 && posts > 0) {
-    totalLikes = Math.floor(followers * 0.03 * Math.min(posts, 10)); // Rough estimate
-  }
-
-  return { followers, posts, totalLikes };
+  return { followers, posts, totalLikes: found ? likes : null };
 }
