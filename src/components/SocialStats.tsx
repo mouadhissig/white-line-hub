@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { openExternalUrl } from "@/lib/openExternalUrl";
+import posthog, { isPostHogEnabled } from "@/lib/posthog";
 
 interface SocialStats {
   followers: number | null;
@@ -106,6 +107,7 @@ const SocialCard = ({ platform, stats, isVisible, delay }: SocialCardProps) => {
       onClick={(e) => {
         // Some embedded previews/webviews ignore target=_blank; force safe open.
         e.preventDefault();
+        if (isPostHogEnabled) posthog.capture("social_profile_opened", { platform });
         openExternalUrl(config.link);
       }}
       className={`group relative overflow-hidden bg-secondary/30 border-2 border-foreground/20 hover:border-foreground transition-all duration-500 p-8 ${
