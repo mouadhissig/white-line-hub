@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import Navbar from "@/components/Navbar";
 import MandalaDecor from "@/components/MandalaDecor";
 import { toast } from "@/hooks/use-toast";
+import posthog, { isPostHogEnabled, posthogLog } from "@/lib/posthog";
 
 type Statut = "etudiant" | "personnel" | "exterieur" | "comite";
 type Niveau = "1ere" | "2eme" | "3eme";
@@ -336,12 +337,32 @@ const Survey = () => {
       const payload = await res.json().catch(() => ({} as { error?: string; success?: boolean }));
 
       if (!res.ok || payload?.error) {
+        posthogLog.warn("survey registration request failed", {
+          flow: "survey_registration",
+          failure_stage: "response",
+        });
         setError(payload?.error || "Une erreur s'est produite. Veuillez réessayer.");
         return;
       }
 
+      if (isPostHogEnabled) {
+        posthog.capture("survey_registration_submitted", {
+          attendee_status: statut,
+          study_level: statut === "etudiant" ? niveauEtude : undefined,
+          conference_count: conferences.length,
+          workshop: atelier || undefined,
+        });
+      }
+      posthogLog.info("survey registration completed", {
+        flow: "survey_registration",
+        outcome: "success",
+      });
       setSubmitted(true);
     } catch (err) {
+      posthogLog.warn("survey registration request failed", {
+        flow: "survey_registration",
+        failure_stage: "network",
+      });
       console.error("Erreur lors de la soumission:", err);
       setError("Une erreur réseau s'est produite. Veuillez vérifier votre connexion et réessayer.");
     } finally {

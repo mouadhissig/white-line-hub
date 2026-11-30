@@ -3,6 +3,7 @@ import { Mail, MapPin, Facebook, Instagram, Linkedin, Send } from "lucide-react"
 import { useToast } from "@/hooks/use-toast";
 import { openExternalUrl } from "@/lib/openExternalUrl";
 import { supabase } from "@/integrations/supabase/client";
+import posthog, { isPostHogEnabled, posthogLog } from "@/lib/posthog";
 import RamadanDecor from "./RamadanDecor";
 import MandalaDecor from "./MandalaDecor";
 
@@ -62,6 +63,12 @@ const Contact = () => {
         throw new Error("Impossible d'envoyer le message. Réessayez dans quelques instants.");
       }
 
+      if (isPostHogEnabled) posthog.capture("contact_message_submitted");
+      posthogLog.info("contact message delivered", {
+        flow: "contact_message",
+        outcome: "success",
+      });
+
       toast({
         title: "Message envoyé !",
         description: "Nous vous répondrons dans les plus brefs délais.",
@@ -69,6 +76,10 @@ const Contact = () => {
 
       setFormData({ name: "", email: "", subject: "", message: "" });
     } catch (error) {
+      posthogLog.warn("contact message delivery failed", {
+        flow: "contact_message",
+        failure_stage: "request",
+      });
       toast({
         title: "Erreur",
         description: error instanceof Error ? error.message : "Une erreur s'est produite lors de l'envoi du message.",
@@ -139,6 +150,7 @@ const Contact = () => {
                   rel="noopener noreferrer"
                   onClick={(e) => {
                     e.preventDefault();
+                    if (isPostHogEnabled) posthog.capture("social_profile_opened", { platform: "facebook" });
                     openExternalUrl("https://www.facebook.com/profile.php?id=156324860887838");
                   }}
                   className="w-12 h-12 border-2 border-foreground flex items-center justify-center hover:bg-foreground hover:text-background transition-all duration-300"
@@ -152,6 +164,7 @@ const Contact = () => {
                   rel="noopener noreferrer"
                   onClick={(e) => {
                     e.preventDefault();
+                    if (isPostHogEnabled) posthog.capture("social_profile_opened", { platform: "instagram" });
                     openExternalUrl("https://www.instagram.com/whiteline_issig/");
                   }}
                   className="w-12 h-12 border-2 border-foreground flex items-center justify-center hover:bg-foreground hover:text-background transition-all duration-300"
@@ -163,6 +176,9 @@ const Contact = () => {
                   href="https://linkedin.com"
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => {
+                    if (isPostHogEnabled) posthog.capture("social_profile_opened", { platform: "linkedin" });
+                  }}
                   className="w-12 h-12 border-2 border-foreground flex items-center justify-center hover:bg-foreground hover:text-background transition-all duration-300"
                   aria-label="LinkedIn"
                 >
