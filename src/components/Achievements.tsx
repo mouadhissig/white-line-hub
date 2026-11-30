@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Calendar, ExternalLink, Heart, MessageCircle, Eye, Share2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { openExternalUrl } from "@/lib/openExternalUrl";
+import posthog, { isPostHogEnabled } from "@/lib/posthog";
 import MandalaDecor from "./MandalaDecor";
 
 interface FacebookPost {
@@ -111,6 +112,11 @@ const AchievementCard = ({ post, delay = 0 }: AchievementCardProps) => {
               onClick={(e) => {
                 // Some embedded previews/webviews ignore target=_blank; force safe open.
                 e.preventDefault();
+                if (isPostHogEnabled) {
+                  posthog.capture("achievement_post_opened", {
+                    has_image: Boolean(post.full_picture),
+                  });
+                }
                 openExternalUrl(post.permalink_url);
               }}
               className="inline-flex items-center gap-2 text-foreground group-hover:text-background font-medium transition-colors"
