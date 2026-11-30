@@ -121,7 +121,7 @@ serve(async (req) => {
     );
 
     if (!response.ok) {
-      console.error('API error fetching posts:', response.status);
+      console.error('API error fetching posts: ' + response.status + ' ' + (await response.text()).slice(0, 400));
       return new Response(
         JSON.stringify({ posts: [] }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }

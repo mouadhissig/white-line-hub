@@ -123,7 +123,7 @@ serve(async (req) => {
     );
 
     if (!pageResponse.ok) {
-      console.error('API error fetching page data:', pageResponse.status);
+      console.error('API error fetching page data:', pageResponse.status, (await pageResponse.text()).slice(0, 400));
       return new Response(
         JSON.stringify({ stats: fallbackStats }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
