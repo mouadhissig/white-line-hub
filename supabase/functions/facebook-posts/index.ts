@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { getPageToken } from "../_shared/facebookToken.ts";
 
 // Allowed origins for CORS
 const allowedOrigins = [
@@ -103,10 +104,10 @@ serve(async (req) => {
       );
     }
 
-    const accessToken = Deno.env.get('FACEBOOK_ACCESS_TOKEN');
+    const rawToken = Deno.env.get('FACEBOOK_ACCESS_TOKEN');
     const pageId = '156324860887838';
 
-    if (!accessToken) {
+    if (!rawToken) {
       console.error('Access token not configured');
       return new Response(
         JSON.stringify({ posts: [] }),
@@ -114,6 +115,7 @@ serve(async (req) => {
       );
     }
 
+    const accessToken = await getPageToken(rawToken, pageId);
     console.log('Fetching page posts...');
 
     const response = await fetch(

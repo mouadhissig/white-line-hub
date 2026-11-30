@@ -1,0 +1,1 @@
+- Facebook functions exchange FACEBOOK_ACCESS_TOKEN for a Page token via supabase/functions/_shared/facebookToken.ts; Facebook rejects user tokens for page posts.
