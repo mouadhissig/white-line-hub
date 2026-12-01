@@ -14,6 +14,25 @@ export type Database = {
   }
   public: {
     Tables: {
+      social_stats_cache: {
+        Row: {
+          platform: string
+          stats: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          platform: string
+          stats: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          platform?: string
+          stats?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: []
+      }
       survey_settings: {
         Row: {
           key: string

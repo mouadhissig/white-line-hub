@@ -8,6 +8,13 @@
       "when": 1795981033947,
       "tag": "0000_secure_survey_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796142633167,
+      "tag": "0001_social_stats_cache",
+      "breakpoints": true
     }
   ]
 }

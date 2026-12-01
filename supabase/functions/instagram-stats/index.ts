@@ -1,4 +1,18 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+
+async function loadLastStats() {
+  try {
+    const { data } = await db.from("social_stats_cache").select("stats").eq("platform", "instagram").maybeSingle();
+    return data?.stats ?? fallbackStats;
+  } catch { return fallbackStats; }
+}
+
+async function saveLastStats(stats: any) {
+  try { await db.from("social_stats_cache").upsert({ platform: "instagram", stats, updated_at: new Date().toISOString() }); } catch (_) { /* ignore */ }
+}
 
 // Allowed origins for CORS
 const allowedOrigins = [
@@ -125,7 +139,7 @@ serve(async (req) => {
     );
     if (!userInfoResponse.ok) {
       console.error('API error:', userInfoResponse.status, (await userInfoResponse.text()).slice(0, 300));
-      return new Response(JSON.stringify({ stats: fallbackStats }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      return new Response(JSON.stringify({ stats: await loadLastStats(), stale: true }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
     const userData = await userInfoResponse.json();
     console.log('Successfully fetched stats');
@@ -134,6 +148,7 @@ serve(async (req) => {
 
     // Update cache
     cachedData = { stats, timestamp: now };
+    if (stats.followers !== null) await saveLastStats(stats);
 
     return new Response(
       JSON.stringify({ stats }),
@@ -142,7 +157,7 @@ serve(async (req) => {
   } catch (error) {
     console.error('Error fetching stats:', error);
     return new Response(
-      JSON.stringify({ stats: fallbackStats }),
+      JSON.stringify({ stats: await loadLastStats(), stale: true }),
       { 
         status: 200,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' } 
