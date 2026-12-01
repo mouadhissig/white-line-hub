@@ -20,6 +20,7 @@ export type Database = {
           updated_at: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
@@ -44,6 +45,7 @@ export type Database = {
           nom_prenom: string
           statut: string
         }
+        ComputedFields: never
         Insert: {
           atelier?: string | null
           conferences?: string[]
@@ -74,7 +76,7 @@ export type Database = {
     }
     Functions: {
       get_atelier_counts: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           atelier: string
           total: number
