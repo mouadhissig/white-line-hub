@@ -15,6 +15,13 @@
       "when": 1796142633167,
       "tag": "0001_social_stats_cache",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796143740196,
+      "tag": "0002_community_hub",
+      "breakpoints": true
     }
   ]
 }

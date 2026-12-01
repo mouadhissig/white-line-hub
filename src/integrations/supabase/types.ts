@@ -14,6 +14,134 @@ export type Database = {
   }
   public: {
     Tables: {
+      case_votes: {
+        Row: {
+          case_id: string
+          created_at: string
+          device_id: string
+          id: string
+          option_index: number
+        }
+        ComputedFields: never
+        Insert: {
+          case_id: string
+          created_at?: string
+          device_id: string
+          id?: string
+          option_index: number
+        }
+        Update: {
+          case_id?: string
+          created_at?: string
+          device_id?: string
+          id?: string
+          option_index?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "case_votes_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "clinical_cases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chronicle_likes: {
+        Row: {
+          chronicle_id: string
+          created_at: string
+          device_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          chronicle_id: string
+          created_at?: string
+          device_id: string
+        }
+        Update: {
+          chronicle_id?: string
+          created_at?: string
+          device_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chronicle_likes_chronicle_id_fkey"
+            columns: ["chronicle_id"]
+            isOneToOne: false
+            referencedRelation: "chronicles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chronicles: {
+        Row: {
+          category: string
+          content: string
+          created_at: string
+          device_id: string | null
+          id: string
+          likes: number
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          content: string
+          created_at?: string
+          device_id?: string | null
+          id?: string
+          likes?: number
+          status?: string
+        }
+        Update: {
+          category?: string
+          content?: string
+          created_at?: string
+          device_id?: string | null
+          id?: string
+          likes?: number
+          status?: string
+        }
+        Relationships: []
+      }
+      clinical_cases: {
+        Row: {
+          correct_index: number
+          created_at: string
+          explanation: string
+          id: string
+          options: string[]
+          reveal_at: string
+          scenario: string
+          title: string
+          vitals: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          correct_index: number
+          created_at?: string
+          explanation: string
+          id?: string
+          options: string[]
+          reveal_at: string
+          scenario: string
+          title: string
+          vitals?: string | null
+        }
+        Update: {
+          correct_index?: number
+          created_at?: string
+          explanation?: string
+          id?: string
+          options?: string[]
+          reveal_at?: string
+          scenario?: string
+          title?: string
+          vitals?: string | null
+        }
+        Relationships: []
+      }
       social_stats_cache: {
         Row: {
           platform: string
@@ -94,12 +222,28 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_active_case: { Args: { p_device_id: string }; Returns: Json }
       get_atelier_counts: {
         Args: Record<PropertyKey, never>
         Returns: {
           atelier: string
           total: number
         }[]
+      }
+      get_chronicles: {
+        Args: { p_device_id: string }
+        Returns: {
+          category: string
+          content: string
+          created_at: string
+          id: string
+          liked: boolean
+          likes: number
+        }[]
+      }
+      like_chronicle: {
+        Args: { p_chronicle_id: string; p_device_id: string }
+        Returns: Json
       }
       register_submission: {
         Args: {
@@ -111,6 +255,14 @@ export type Database = {
           p_nom_prenom: string
           p_statut: string
         }
+        Returns: Json
+      }
+      submit_chronicle: {
+        Args: { p_category: string; p_content: string; p_device_id: string }
+        Returns: Json
+      }
+      vote_case: {
+        Args: { p_case_id: string; p_device_id: string; p_option: number }
         Returns: Json
       }
     }

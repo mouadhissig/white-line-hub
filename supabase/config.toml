@@ -20,3 +20,6 @@ verify_jwt = false
 
 [functions.reset-survey]
 verify_jwt = false
+
+[functions.moderate-community]
+verify_jwt = false
