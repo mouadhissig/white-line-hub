@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { Menu, X } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import logoBlack from "@/assets/logo-black.png";
 import logoWhite from "@/assets/logo-white.png";
 
@@ -16,7 +17,16 @@ const Navbar = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  const location = useLocation();
+  const navigate = useNavigate();
+
   const scrollToSection = (id: string) => {
+    if (location.pathname !== "/") {
+      setIsMobileMenuOpen(false);
+      navigate("/");
+      setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }), 300);
+      return;
+    }
     const element = document.getElementById(id);
     if (element) {
       element.scrollIntoView({ behavior: "smooth" });
@@ -99,6 +109,16 @@ const Navbar = () => {
                 <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-current transition-all group-hover:w-full" />
               </button>
             ))}
+            <Link
+              to="/communaute"
+              className={`text-sm font-medium uppercase tracking-wider px-4 py-2 border transition-colors ${
+                isScrolled
+                  ? "border-foreground text-foreground hover:bg-foreground hover:text-background"
+                  : "border-white text-white hover:bg-white hover:text-black"
+              }`}
+            >
+              Espace étudiant
+            </Link>
           </div>
 
           {/* Mobile Menu Button */}
@@ -132,6 +152,13 @@ const Navbar = () => {
               {link.label}
             </button>
           ))}
+          <Link
+            to="/communaute"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="block w-full text-left text-foreground font-medium uppercase tracking-wider py-2 border-t border-border pt-4"
+          >
+            Espace étudiant
+          </Link>
         </div>
       </div>
     </nav>

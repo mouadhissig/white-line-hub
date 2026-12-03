@@ -7,6 +7,7 @@ import Index from "./pages/Index";
 import Donation from "./pages/Donation";
 import Survey from "./pages/Survey";
 import NotFound from "./pages/NotFound";
+import Community from "./pages/Community";
 
 const queryClient = new QueryClient();
 
@@ -20,6 +21,7 @@ const App = () => (
           <Route path="/" element={<Index />} />
           <Route path="/donation" element={<Donation />} />
           <Route path="/survey" element={<Survey />} />
+          <Route path="/communaute" element={<Community />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

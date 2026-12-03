@@ -1,1 +1,3 @@
 - Facebook functions exchange FACEBOOK_ACCESS_TOKEN for a Page token via supabase/functions/_shared/facebookToken.ts; Facebook rejects user tokens for page posts.
+- Student Space data is accessed only through security-definer RPCs and the moderate-community function; tables stay closed so hidden answers and pending stories never leak.
+- Student Space votes, likes and story limits use an anonymous browser device id; it deters casual repeats but is not identity verification.

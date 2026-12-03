@@ -98,6 +98,14 @@ const Hero = () => {
           </Link>
 
           <Link
+            to="/communaute"
+            className="group relative inline-flex items-center justify-center px-8 py-4 text-lg font-medium text-white bg-transparent border-2 border-white rounded-none hover:bg-white hover:text-black transition-all duration-300 animate-slide-up"
+            style={{ animationDelay: "0.55s" }}
+          >
+            Espace étudiant
+          </Link>
+
+          <Link
             to="/donation"
             onClick={() => {
               if (isPostHogEnabled) posthog.capture("donation_interest_clicked", { source: "hero" });

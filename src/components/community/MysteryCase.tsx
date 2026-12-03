@@ -57,7 +57,7 @@ export default function MysteryCase() {
                 <span className="flex-1">{option}</span>{active && <Check className="shrink-0" />}
                 {(voted || c.revealed) && <span className="tabular-nums text-xs shrink-0">{pct}%</span>}
               </Button>
-              {(voted || c.revealed) && <progress aria-label={`Votes pour ${option}`} max={100} value={pct} className="w-full h-1 block accent-foreground" />}
+              {(voted || c.revealed) && <div role="progressbar" aria-label={`Votes pour ${option}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="h-1 bg-muted"><div className="h-full bg-foreground transition-all" style={{ width: `${pct}%` }} /></div>}
             </div>;
           })}
         </div>
