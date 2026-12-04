@@ -1,3 +1,6 @@
 - Facebook functions exchange FACEBOOK_ACCESS_TOKEN for a Page token via supabase/functions/_shared/facebookToken.ts; Facebook rejects user tokens for page posts.
 - Student Space data is accessed only through security-definer RPCs and the moderate-community function; tables stay closed so hidden answers and pending stories never leak.
 - Student Space votes, likes and story limits use an anonymous browser device id; it deters casual repeats but is not identity verification.
+- Story deletion is restricted to the password-verified moderate-community function and requires explicit UI confirmation; public table access stays closed.
+- Chronicle Story exports use a 1080×1920 canvas with measured Unicode text and automatic reading direction; sharing uses files with a download fallback because websites cannot publish directly to Instagram Stories.
+- Admin request validation lives in the function-local validation module and is tested through a Vitest npm-specifier alias; sanitized empty values must never create clinical cases.

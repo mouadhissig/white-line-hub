@@ -16,7 +16,7 @@ export interface ClinicalCase {
 }
 export interface Chronicle {
   id: string; content: string; category: string; likes: number;
-  created_at: string; liked?: boolean;
+  created_at: string; liked?: boolean; status?: "pending" | "approved" | "rejected";
 }
 export function checkResult(data: unknown) {
   if (data && typeof data === "object" && "error" in data && typeof data.error === "string") {
@@ -34,12 +34,14 @@ export async function loadChronicles(): Promise<Chronicle[]> {
   return data ?? [];
 }
 export async function adminAction(adminKey: string, body: Record<string, unknown>) {
-  const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/moderate-community`, {
+  let response: Response;
+  try { response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/moderate-community`, {
     method: "POST",
     headers: { "Content-Type": "application/json", apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY },
     body: JSON.stringify({ ...body, adminKey }),
-  });
-  const data = await response.json();
+  }); } catch { throw new Error("Connexion impossible. Vérifie ta connexion puis réessaie."); }
+  let data;
+  try { data = await response.json(); } catch { throw new Error("Réponse du service indisponible. Veuillez réessayer."); }
   if (!response.ok) throw new Error(data.error ?? "Action impossible. Veuillez réessayer.");
   return data as { items?: Chronicle[]; success?: boolean };
 }
