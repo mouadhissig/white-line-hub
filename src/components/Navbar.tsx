@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { Menu, X } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import logoBlack from "@/assets/logo-black.png";
-import logoWhite from "@/assets/logo-white.png";
+import logoWhite from "@/assets/white-line-logo-white.webp.asset.json";
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -87,7 +87,7 @@ const Navbar = () => {
             className="flex items-center space-x-3 transition-transform hover:scale-105"
           >
             <img
-              src={isScrolled ? logoBlack : logoWhite}
+              src={isScrolled ? logoBlack : logoWhite.url}
               alt="White Line Club Logo"
               className="h-12 w-auto"
             />

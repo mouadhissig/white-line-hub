@@ -4,3 +4,4 @@
 - Story deletion is restricted to the password-verified moderate-community function and requires explicit UI confirmation; public table access stays closed.
 - Chronicle Story exports use a 1080×1920 canvas with measured Unicode text and automatic reading direction; sharing uses files with a download fallback because websites cannot publish directly to Instagram Stories.
 - Admin request validation lives in the function-local validation module and is tested through a Vitest npm-specifier alias; sanitized empty values must never create clinical cases.
+- Hero and initial navigation share the optimized logo asset; keep the LCP image eagerly loaded and immediately visible to avoid oversized decoding and animation-delayed paint.

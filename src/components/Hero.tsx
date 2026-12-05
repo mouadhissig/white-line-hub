@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import logoWhite from "@/assets/logo-white.png";
+import logoWhite from "@/assets/white-line-logo-white.webp.asset.json";
 import { openExternalUrl } from "@/lib/openExternalUrl";
 import posthog, { isPostHogEnabled } from "@/lib/posthog";
 import MandalaDecor from "./MandalaDecor";
@@ -49,10 +49,14 @@ const Hero = () => {
 
       {/* Content */}
       <div className="relative z-10 text-center px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
-        <div className="animate-scale-in">
+        <div>
           <img
-            src={logoWhite}
+            src={logoWhite.url}
             alt="White Line Club - ISSIG"
+            width={896}
+            height={702}
+            fetchPriority="high"
+            loading="eager"
             className="mx-auto mb-8 w-full max-w-md h-auto"
           />
         </div>
