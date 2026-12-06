@@ -10,6 +10,6 @@
 - [x] Confirm White Line Club repository and read the complete report work log and ownership.
 - [x] Claim report and verify the largest-contentful element against the current site.
 - [x] Optimize the shared critical logo and add focused image-budget regression coverage.
-- [ ] Run regression coverage and verify mobile/desktop rendering and logo loading.
-- [ ] Open and attach a pull request; blocked pending GitHub repository URL and available PR access.
-- [ ] Release the claim if stopping without a pull request; leave the report unresolved.
+- [x] Run regression coverage and verify mobile/desktop rendering and logo loading.
+- [ ] Open and attach a pull request; blocked because Lovable synchronized the fix directly to GitHub main (08fecc3) before PR creation; no unmerged fix remains.
+- [x] Record verification in the report work log and release the claim without resolving the report.
